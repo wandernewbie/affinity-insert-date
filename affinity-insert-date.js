@@ -1,3 +1,9 @@
+/**
+ * name: insert-date
+ * description: Insert today's date into the selected text object.
+ * version: 1.0.0
+ * author: Wandernewbie
+ */
 
 'use strict';
 
@@ -6,7 +12,46 @@ const { Document } = require('/document');
 const { Selection, TextSelection } = require('/selections');
 const { DocumentCommand } = require('/commands');
 
-const TITLE = '日付挿入 / Date Inserter';
+// UI text is kept separate from the script logic. Add another language by
+// adding a locale entry here; missing keys fall back to English.
+const MESSAGES = {
+    ja: {
+        title: '日付挿入',
+        noDocument: 'ドキュメントを開いてください。',
+        selectOneTextObject: 'テキストオブジェクトを1つだけ選択してください。',
+        selectTextObject: 'テキストオブジェクトを選択してください。',
+        insertError: '日付の挿入中にエラーが発生しました。',
+    },
+    en: {
+        title: 'Date Inserter',
+        noDocument: 'Please open a document.',
+        selectOneTextObject: 'Please select exactly one text object.',
+        selectTextObject: 'Please select a text object.',
+        insertError: 'An error occurred while inserting the date.',
+    },
+};
+
+function detectLanguage() {
+    try {
+        const { Locale } = require('/locale.js');
+        const code = Locale.current.isoCode;
+        if (typeof code === 'string' && code.length > 0) {
+            return code.split(/[-_]/)[0].toLowerCase();
+        }
+    } catch (error) {
+        // If locale information is unavailable, use the English fallback.
+    }
+    return 'en';
+}
+
+function createTranslator(language) {
+    const selected = MESSAGES[language] || {};
+    const fallback = MESSAGES.en;
+    return key => selected[key] ?? fallback[key] ?? key;
+}
+
+const t = createTranslator(detectLanguage());
+const TITLE = t('title');
 
 function main() {
     try {
@@ -14,8 +59,7 @@ function main() {
 
         if (!doc) {
             app.alert(
-                'ドキュメントを開いてください。\n' +
-                'Please open a document.',
+                t('noDocument'),
                 TITLE
             );
             return;
@@ -29,8 +73,7 @@ function main() {
 
         if (items.length !== 1) {
             app.alert(
-                'テキストオブジェクトを1つだけ選択してください。\n' +
-                'Please select exactly one text object.',
+                t('selectOneTextObject'),
                 TITLE
             );
             return;
@@ -40,8 +83,7 @@ function main() {
 
         if (!node || !node.isTextNode) {
             app.alert(
-                'テキストオブジェクトを選択してください。\n' +
-                'Please select a text object.',
+                t('selectTextObject'),
                 TITLE
             );
             return;
@@ -81,8 +123,7 @@ function main() {
 
     } catch (error) {
         app.alert(
-            '日付の挿入中にエラーが発生しました。\n' +
-            'An error occurred while inserting the date.\n\n' +
+            t('insertError') + '\n\n' +
             String(error),
             TITLE
         );
