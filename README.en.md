@@ -6,6 +6,11 @@
 
 This script for Affinity by Canva replaces the contents of a selected text object with the current local date in `YYYY/MM/DD` format (for example, `2026/11/20`).
 
+## Compatibility
+
+- Affinity (by Canva) 3.3.4
+- Windows
+
 ## Installation
 
 1. Download the `.afscript` file from [Releases](https://github.com/wandernewbie/affinity-insert-date/releases).
@@ -18,7 +23,7 @@ This script for Affinity by Canva replaces the contents of a selected text objec
 2. Select exactly **one text object**.
 3. Run the imported script from the **Scripts** panel. It replaces all existing text in the selected object with the date.
 
-The script displays a message if no document is open or if the selection is anything other than a single text object.
+The script displays a message if no document is open, if the selection is anything other than a single text object, or if the selected text belongs to a flow linked across multiple frames.
 
 ## Source code
 

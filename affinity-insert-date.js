@@ -20,6 +20,7 @@ const MESSAGES = {
         noDocument: 'ドキュメントを開いてください。',
         selectOneTextObject: 'テキストオブジェクトを1つだけ選択してください。',
         selectTextObject: 'テキストオブジェクトを選択してください。',
+        linkedTextFlow: 'リンクされたテキストフレームでは実行できません。テキストフローを解除してから実行してください。',
         insertError: '日付の挿入中にエラーが発生しました。',
     },
     en: {
@@ -27,6 +28,7 @@ const MESSAGES = {
         noDocument: 'Please open a document.',
         selectOneTextObject: 'Please select exactly one text object.',
         selectTextObject: 'Please select a text object.',
+        linkedTextFlow: 'This script cannot run on linked text frames. Unlink the text flow and try again.',
         insertError: 'An error occurred while inserting the date.',
     },
 };
@@ -86,6 +88,14 @@ function main() {
                 t('selectTextObject'),
                 TITLE
             );
+            return;
+        }
+
+        // storyRange spans the whole text flow. Avoid replacing text in other
+        // linked frames when the user selected only one frame.
+        const textFrame = node.textFrameInterface;
+        if (textFrame && textFrame.isMultiFrameTextFlow) {
+            app.alert(t('linkedTextFlow'), TITLE);
             return;
         }
 
